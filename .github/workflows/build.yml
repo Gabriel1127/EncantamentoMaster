@@ -1,0 +1,40 @@
+name: Compilar EnchantMaster
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extrair projeto
+        run: unzip -o EnchantMaster_26.3_Fabric_Beta_Fonte.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Testar planejador
+        run: |
+          javac -d /tmp/enchant-test src/main/java/br/enchantmaster/Planner.java tests/PlannerTest.java
+          java -cp /tmp/enchant-test PlannerTest
+
+      - name: Compilar mod
+        run: gradle --no-daemon build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EnchantMaster-26.3
+          path: |
+            build/libs/EnchantMaster-26.3-*.jar
+            !build/libs/*-sources.jar
+          if-no-files-found: error
